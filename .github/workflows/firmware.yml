@@ -166,6 +166,13 @@ jobs:
             software/Power_Pico/build/Release/output/power_pico.bin \
             software/bootloader/build/MinSizeRel/output/BootLoader.bin
 
+      - name: List build outputs
+        run: |
+          set -euo pipefail
+          find software/Power_Pico/build software/bootloader/build \
+            \( -name '*.elf' -o -name '*.bin' -o -name '*.hex' -o -name '*.map' \) \
+            -printf '%p\t%s bytes\n' | sort
+
       - name: Upload firmware
         uses: actions/upload-artifact@v4
         with:
@@ -174,10 +181,12 @@ jobs:
           path: |
             software/Power_Pico/build/MinSizeRel/output/power_pico.bin
             software/Power_Pico/build/MinSizeRel/output/power_pico.hex
-            software/Power_Pico/build/MinSizeRel/output/power_pico.elf
             software/Power_Pico/build/Release/output/power_pico.bin
             software/bootloader/build/MinSizeRel/output/BootLoader.hex
             software/bootloader/build/MinSizeRel/output/BootLoader.bin
+            software/Power_Pico/build/**/power_pico.elf
+            software/Power_Pico/build/**/power_pico.map
+            software/bootloader/build/**/BootLoader.elf
 
   # ---------------------------------------------------------------------------
   # Tagged pushes publish the same images as release assets.
