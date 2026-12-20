@@ -88,8 +88,6 @@ jobs:
     name: Build firmware
     runs-on: ubuntu-latest
     needs: [host-tests, version]
-    env:
-      ARM_GCC_DIR: ${{ runner.tool_cache }}/arm-none-eabi-gcc-14.2.1-1.1
     steps:
       - uses: actions/checkout@v4
 
@@ -97,20 +95,21 @@ jobs:
         id: cache-toolchain
         uses: actions/cache@v4
         with:
-          path: ${{ env.ARM_GCC_DIR }}
+          path: ${{ runner.tool_cache }}/arm-none-eabi-gcc-${{ env.ARM_GCC_VERSION }}
           key: arm-none-eabi-gcc-${{ env.ARM_GCC_VERSION }}-${{ runner.os }}-${{ runner.arch }}
 
       - name: Install ARM GNU Toolchain
         if: steps.cache-toolchain.outputs.cache-hit != 'true'
         run: |
           set -euo pipefail
-          mkdir -p "$ARM_GCC_DIR"
-          curl -fsSL "$ARM_GCC_URL" -o /tmp/arm-none-eabi-gcc.tar.gz
-          tar -xzf /tmp/arm-none-eabi-gcc.tar.gz -C "$ARM_GCC_DIR" --strip-components=1
-          rm -f /tmp/arm-none-eabi-gcc.tar.gz
+          dest="$RUNNER_TOOL_CACHE/arm-none-eabi-gcc-${ARM_GCC_VERSION}"
+          mkdir -p "$dest"
+          curl -fsSL "$ARM_GCC_URL" -o "$RUNNER_TEMP/arm-none-eabi-gcc.tar.gz"
+          tar -xzf "$RUNNER_TEMP/arm-none-eabi-gcc.tar.gz" -C "$dest" --strip-components=1
+          rm -f "$RUNNER_TEMP/arm-none-eabi-gcc.tar.gz"
 
       - name: Add toolchain to PATH
-        run: echo "$ARM_GCC_DIR/bin" >> "$GITHUB_PATH"
+        run: echo "$RUNNER_TOOL_CACHE/arm-none-eabi-gcc-${ARM_GCC_VERSION}/bin" >> "$GITHUB_PATH"
 
       - name: Show tool versions
         run: |
