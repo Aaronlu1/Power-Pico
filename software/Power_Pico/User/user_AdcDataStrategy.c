@@ -3,6 +3,7 @@
 #include "gate.h"
 #include "tim.h"
 #include <math.h>
+#include <stddef.h>
 
 // DMA 双缓冲原始数据
 uint16_t adc_raw_buffer[ADC_TIMES * 2][ADC_CHANNELS];
