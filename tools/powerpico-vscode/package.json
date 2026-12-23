@@ -1,0 +1,101 @@
+{
+  "name": "powerpico",
+  "displayName": "PowerPico",
+  "description": "Live voltage and current from a PowerPico USB power meter, plus firmware flashing.",
+  "version": "0.1.0",
+  "publisher": "Aaronlu1",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Aaronlu1/Power-Pico.git",
+    "directory": "tools/powerpico-vscode"
+  },
+  "engines": {
+    "vscode": "^1.75.0"
+  },
+  "categories": [
+    "Other"
+  ],
+  "main": "./extension.js",
+  "activationEvents": [],
+  "contributes": {
+    "commands": [
+      {
+        "command": "powerpico.startMonitor",
+        "title": "PowerPico: Start monitoring"
+      },
+      {
+        "command": "powerpico.stopMonitor",
+        "title": "PowerPico: Stop monitoring"
+      },
+      {
+        "command": "powerpico.showChart",
+        "title": "PowerPico: Show chart"
+      },
+      {
+        "command": "powerpico.read",
+        "title": "PowerPico: Take a reading"
+      },
+      {
+        "command": "powerpico.rangeGet",
+        "title": "PowerPico: Show current range"
+      },
+      {
+        "command": "powerpico.rangeSet",
+        "title": "PowerPico: Set current range"
+      },
+      {
+        "command": "powerpico.calGet",
+        "title": "PowerPico: Show calibration"
+      },
+      {
+        "command": "powerpico.fwMenu",
+        "title": "PowerPico: Enter bootloader menu"
+      }
+    ],
+    "configuration": {
+      "title": "PowerPico",
+      "properties": {
+        "powerpico.pythonPath": {
+          "type": "string",
+          "default": "py",
+          "description": "Python launcher used to run the CLI. On Windows this is usually \"py\"."
+        },
+        "powerpico.pythonArgs": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": [
+            "-3"
+          ],
+          "description": "Arguments passed before -m, e.g. [\"-3\"] for the py launcher, [] for plain python."
+        },
+        "powerpico.cliDir": {
+          "type": "string",
+          "default": "",
+          "description": "Directory containing the powerpico Python package. Empty means: look for powerpico-cli in the workspace."
+        },
+        "powerpico.port": {
+          "type": "string",
+          "default": "",
+          "description": "Serial port such as COM17. Empty means auto-detect by USB VID:PID."
+        },
+        "powerpico.windowMs": {
+          "type": "number",
+          "default": 100,
+          "description": "Aggregation window handed to the CLI. The chart plots one point per window, so this is the chart's effective sample interval."
+        },
+        "powerpico.chartPoints": {
+          "type": "number",
+          "default": 300,
+          "description": "How many windows to keep in the chart's rolling buffer."
+        }
+      }
+    }
+  },
+  "scripts": {
+    "lint": "node --check extension.js && node --check chart.js"
+  },
+  "devDependencies": {}
+}
