@@ -159,7 +159,17 @@ Checked against a live device (COM17, serial 397933953335):
 | `fw menu` bootloader handshake and resume | verified end to end |
 | `fw update` end to end | verified: 402852-byte image, 394 blocks, device rebooted into the new image |
 | `fw resume` | verified: recovered a device left in the bootloader menu |
-| `cal set` / `cal reset` | not run; the device still holds factory calibration and these were left alone |
+| `cal set` | verified: wrote six floats, the device stored them (float32 rounding) and echoed them back |
+| `cal reset` | verified: restored factory defaults, confirmed by read-back |
+| `cal set` rejection | verified: an out-of-range multiplier and an over-range offset both return `invalid_parameter` without touching the stored calibration |
+
+`CMD_CAL_RESET` will not accept an empty payload -- it wants the same `C3 3C`
+confirmation token as `CMD_FW_UPDATE`, so that no stray frame can wipe a
+calibration. Sending it without a payload returns `invalid_length`. The CLI
+supplies the token; a hand-rolled client has to remember it.
+
+The device held factory-default calibration before these tests and was reset back
+to factory default afterwards.
 
 `fw update` was exercised twice against a live device with the CI-built
 `power_pico.bin`. After the second run the device came up on the new image and

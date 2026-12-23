@@ -27,6 +27,13 @@ EXIT_OK = 0
 EXIT_ERROR = 1
 EXIT_USAGE = 2
 
+# Wire order of the six floats in a calibration payload.
+CAL_FIELD_NAMES = (
+    "low_scale_multiplier", "low_offset_ua",
+    "mid_scale_multiplier", "mid_offset_ua",
+    "high_scale_multiplier", "high_offset_ua",
+)
+
 
 def emit(obj, as_json: bool, pretty: bool = False) -> None:
     """Machine-readable payload. Always stdout, always alone.
@@ -281,25 +288,34 @@ def cmd_cal(args) -> int:
     with PowerPico(args.port, args.baud) as dev:
         if args.action == "get":
             cal = read_calibration(dev)
-            emit({"ok": True, **{k: v for k, v in zip(
-                ("low_scale_multiplier", "low_offset_ua",
-                 "mid_scale_multiplier", "mid_offset_ua",
-                 "high_scale_multiplier", "high_offset_ua"),
-                cal.as_payload())}}, args.json, args.pretty)
+            emit({"ok": True, **dict(zip(CAL_FIELD_NAMES, cal.as_payload()))},
+                 args.json, args.pretty)
 
         elif args.action == "set":
             payload = proto.pack_floats(*args.values)
             frame = dev.send_command_raw(proto.CMD_CAL_SET, payload)
             ok = frame.status == 0
-            emit({"ok": ok, "status": proto.STATUS_NAMES.get(frame.status),
-                  "written": args.values}, args.json, args.pretty)
+            result = {"ok": ok, "status": proto.STATUS_NAMES.get(frame.status),
+                      "requested": args.values}
+            # the device echoes what it actually stored, which differs from what
+            # was asked for by float32 rounding
+            if ok and len(frame.data) == 24:
+                result["stored"] = dict(zip(CAL_FIELD_NAMES,
+                                            proto.unpack_floats(frame.data)))
+            emit(result, args.json, args.pretty)
             return EXIT_OK if ok else EXIT_ERROR
 
         elif args.action == "reset":
-            frame = dev.send_command_raw(proto.CMD_CAL_RESET)
+            # CMD_CAL_RESET carries the same C3 3C confirmation token as
+            # CMD_FW_UPDATE, so that a stray frame cannot wipe a calibration.
+            # Sending it without a payload gets invalid_length back.
+            frame = dev.send_command_raw(proto.CMD_CAL_RESET, b"\xc3\x3c")
             ok = frame.status == 0
-            emit({"ok": ok, "status": proto.STATUS_NAMES.get(frame.status)},
-                 args.json, args.pretty)
+            result = {"ok": ok, "status": proto.STATUS_NAMES.get(frame.status)}
+            if ok and len(frame.data) == 24:
+                result.update(dict(zip(CAL_FIELD_NAMES,
+                                       proto.unpack_floats(frame.data))))
+            emit(result, args.json, args.pretty)
             return EXIT_OK if ok else EXIT_ERROR
     return EXIT_OK
 
